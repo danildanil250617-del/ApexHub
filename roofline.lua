@@ -262,7 +262,7 @@ boxSpd.FocusLost:Connect(function() local n = tonumber(boxSpd.Text); if n then s
 boxFly.FocusLost:Connect(function() local n = tonumber(boxFly.Text); if n then st.fSpd = math.max(1,n) end; boxFly.Text = tostring(st.fSpd); packProfile(activeCfg) end)
 boxJmp.FocusLost:Connect(function() local n = tonumber(boxJmp.Text); if n then st.jPwr = math.max(10,n) end; boxJmp.Text = tostring(st.jPwr); packProfile(activeCfg) end)
 
-local function togMin() st.min = not st.min; mb.Text = st.min and "+" or "–"; resizer.Visible = not st.min; TS:Create(fr, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {Size = UDim2.new(0,db.winW,0,st.min and 66 or db.winH)}):Play() end
+local function togMin() fr.Visible = not fr.Visible end
 local function togNc() st.noclip = not st.noclip; setNc(st.noclip); notify("NoClip: "..(st.noclip and "ВКЛ" or "ВЫКЛ")); if not st.noclip and lp.Character then for _,p in ipairs(lp.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end end end
 local function togFl() st.fly = not st.fly; setFl(st.fly); notify("Полёт: "..(st.fly and "ВКЛ" or "ВЫКЛ")); if lp.Character and lp.Character:FindFirstChild("Humanoid") then lp.Character.Humanoid.PlatformStand = st.fly end end
 local function togIj() st.infJ = not st.infJ; setIj(st.infJ); packProfile(activeCfg); notify("Беск. прыжок: "..(st.infJ and "ВКЛ" or "ВЫКЛ")) end
