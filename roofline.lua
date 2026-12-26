@@ -208,15 +208,28 @@ end)
 RS.Heartbeat:Connect(function(dt)
     local c = lp.Character; local r = c and c:FindFirstChild("HumanoidRootPart"); if not r then return end
     if st.fly then
+        workspace.Gravity = 0
         local d = Vector3.zero
-        if UIS:IsKeyDown(Enum.KeyCode.W) then d += cam.CFrame.LookVector end if UIS:IsKeyDown(Enum.KeyCode.S) then d -= cam.CFrame.LookVector end if UIS:IsKeyDown(Enum.KeyCode.A) then d -= cam.CFrame.RightVector end if UIS:IsKeyDown(Enum.KeyCode.D) then d += cam.CFrame.RightVector end
-        if UIS:IsKeyDown(Enum.KeyCode.Space) then d += Vector3.yAxis end if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then d -= Vector3.yAxis end
-        if d.Magnitude > 0 then d = d.Unit end; r.Velocity = Vector3.zero; r.CFrame = CFrame.new(r.Position + d*st.fSpd*dt, r.Position + d*st.fSpd*dt + cam.CFrame.LookVector)
-    elseif st.wSpd > 0 then
-        local m = Vector3.zero
-        if UIS:IsKeyDown(Enum.KeyCode.W) then m += Vector3.new(cam.CFrame.LookVector.X,0,cam.CFrame.LookVector.Z) end if UIS:IsKeyDown(Enum.KeyCode.S) then m -= Vector3.new(cam.CFrame.LookVector.X,0,cam.CFrame.LookVector.Z) end
-        if UIS:IsKeyDown(Enum.KeyCode.A) then m -= Vector3.new(cam.CFrame.RightVector.X,0,cam.CFrame.RightVector.Z) end if UIS:IsKeyDown(Enum.KeyCode.D) then m += Vector3.new(cam.CFrame.RightVector.X,0,cam.CFrame.RightVector.Z) end
-        if m.Magnitude > 0 then r.CFrame = r.CFrame + (m.Unit * st.wSpd * dt) end
+        if UIS:IsKeyDown(Enum.KeyCode.W) then d += cam.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.S) then d -= cam.CFrame.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.A) then d -= cam.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.D) then d += cam.CFrame.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then d += Vector3.yAxis end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then d -= Vector3.yAxis end
+        if d.Magnitude > 0 then d = d.Unit end
+        r.AssemblyLinearVelocity = Vector3.zero
+        r.AssemblyAngularVelocity = Vector3.zero
+        r.CFrame = CFrame.new(r.Position + d * st.fSpd * dt, r.Position + d * st.fSpd * dt + cam.CFrame.LookVector)
+    else
+        if workspace.Gravity == 0 then workspace.Gravity = 196.2 end
+        if st.wSpd > 0 then
+            local m = Vector3.zero
+            if UIS:IsKeyDown(Enum.KeyCode.W) then m += Vector3.new(cam.CFrame.LookVector.X,0,cam.CFrame.LookVector.Z) end
+            if UIS:IsKeyDown(Enum.KeyCode.S) then m -= Vector3.new(cam.CFrame.LookVector.X,0,cam.CFrame.LookVector.Z) end
+            if UIS:IsKeyDown(Enum.KeyCode.A) then m -= Vector3.new(cam.CFrame.RightVector.X,0,cam.CFrame.RightVector.Z) end
+            if UIS:IsKeyDown(Enum.KeyCode.D) then m += Vector3.new(cam.CFrame.RightVector.X,0,cam.CFrame.RightVector.Z) end
+            if m.Magnitude > 0 then r.CFrame = r.CFrame + (m.Unit * st.wSpd * dt) end
+        end
     end
 end)
 notify("Apex Hub v3.1 загружен!")
