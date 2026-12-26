@@ -182,5 +182,98 @@ local function refreshLocs()
         bGo.MouseButton1Click:Connect(function() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r then r.CFrame = CFrame.new(item.pos[1], item.pos[2], item.pos[3]); notify("ТП: "..item.name) end end)
         y += 48
     end; locScroll.CanvasSize = UDim2.new(0,0,0,y)
+    bAddLoc.MouseButton1Click:Connect(function()
+    local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if not r then return end
+    local nm = string.gsub(locInput.Text, "^%s*(.-)%s*$", "%1"); if nm == "" then nm = "Точка #"..(#db.locs+1) end
+    table.insert(db.locs, 1, {name=nm, pos={math.floor(r.Position.X), math.floor(r.Position.Y+2), math.floor(r.Position.Z)}})
+    locInput.Text = ""; flushDB(); refreshLocs(); notify("Локация добавлена: "..nm)
+end)
+bScanLoc.MouseButton1Click:Connect(function() scanMapLocations(); refreshLocs(); notify("Найдено точек: "..#mapLocs) end)
+
+local refreshConfigs
+local function applyTheme(silent)
+    local th = themes[st.thIdx]; fr.BackgroundColor3 = th.bg; mainStrk.Color = th.acc; side.BackgroundColor3 = th.side; logo.TextColor3 = th.txt; ver.TextColor3 = th.acc; resizer.TextColor3 = th.acc
+    topBar.BackgroundColor3 = th.card; gSearch.BackgroundColor3 = th.card; gSearch.TextColor3 = th.txt; mb.BackgroundColor3 = th.side; mb.TextColor3 = th.txt
+    searchBox.BackgroundColor3 = th.card; searchBox.TextColor3 = th.txt; cfgInput.BackgroundColor3 = th.card; cfgInput.TextColor3 = th.txt; locInput.BackgroundColor3 = th.card; locInput.TextColor3 = th.txt
+    bTheme.BackgroundColor3 = th.acc; bCreateCfg.BackgroundColor3 = th.acc; bAddLoc.BackgroundColor3 = th.acc
+    for i,nb in ipairs(navBtns) do nb.BackgroundColor3 = (i==curTab) and th.acc or th.side; nb.TextColor3 = (i==curTab) and Color3.new(1,1,1) or th.sub end
+    for _,c in ipairs(themedCards) do c.card.BackgroundColor3 = th.card; c.t1.TextColor3 = th.txt; c.t2.TextColor3 = th.sub; c.strk.Color = c.getState() and c.acc or Color3.fromRGB(45,50,68) end
+    for _,inp in ipairs(themedInputs) do inp.row.BackgroundColor3 = th.card; inp.lbl.TextColor3 = th.txt; inp.box.BackgroundColor3 = th.bg; inp.box.TextColor3 = th.acc end
+    for _,bb in pairs(bindBtns) do bb.row.BackgroundColor3 = th.card; bb.lbl.TextColor3 = th.txt; bb.btn.BackgroundColor3 = th.bg; bb.btn.TextColor3 = th.acc end
+    refreshLocs(); if refreshConfigs then refreshConfigs() end; if not silent then notify("Тема: " .. th.name) end
+end
+
+local function applyWorldStates()
+    if st.inst then for _,p in ipairs(workspace:GetDescendants()) do if p:IsA("ProximityPrompt") then p.HoldDuration = 0 end end end
+    for _,p in ipairs(workspace:GetDescendants()) do if p:IsA("ProximityPrompt") then p.MaxActivationDistance = st.reach and 35 or 10 end end
+    if st.fb then Lgt.Brightness = 2; Lgt.ClockTime = 14; Lgt.FogEnd = 1e5; Lgt.GlobalShadows = false end
+    for _,o in ipairs(workspace:GetDescendants()) do if o.Name == "RL_HL" then o:Destroy() end end
+    if st.esp then
+        for _,p in ipairs(Plrs:GetPlayers()) do if p ~= lp and p.Character then local h = Instance.new("Highlight", p.Character); h.Name = "RL_HL"; h.FillColor = Color3.fromRGB(0,170,255); h.FillTransparency = 0.6 end end
+        for _,pr in ipairs(workspace:GetDescendants()) do if pr:IsA("ProximityPrompt") and pr.Parent then local t = pr.Parent:IsA("Model") and pr.Parent or pr.Parent.Parent; if t and not t:FindFirstChild("RL_HL") and not Plrs:GetPlayerFromCharacter(t) then local h = Instance.new("Highlight", t); h.Name = "RL_HL"; h.FillColor = Color3.fromRGB(255,200,0); h.FillTransparency = 0.5 end end end
+    end
+end
+applyWorldStates()
+
+local function syncUI()
+    for id,fn in pairs(toggleUpdaters) do if id~="nc" and id~="fl" then fn(st[id] or false) end end
+    boxSpd.Text = tostring(st.wSpd); boxFly.Text = tostring(st.fSpd); boxJmp.Text = tostring(st.jPwr)
+    for id,bb in pairs(bindBtns) do bb.btn.Text = binds[id] and binds[id].Name or "Нет" end
+    applyTheme(true); applyWorldStates()
+end
+
+refreshConfigs = function()
+    for _,c in ipairs(cfgScroll:GetChildren()) do if c:IsA("Frame") then c:Destroy() end end
+    local th = themes[st.thIdx]; local y = 0; local names = {}; for k in pairs(db.list) do table.insert(names, k) end; table.sort(names)
+    for _,name in ipairs(names) do
+        local isAuto = (db.auto == name); local isCur = (activeCfg == name)
+        local row = Instance.new("Frame", cfgScroll); row.Size = UDim2.new(1,-6,0,48); row.Position = UDim2.new(0,0,0,y); row.BackgroundColor3 = th.card; rnd(row, 9); strk(row, isCur and th.acc or Color3.fromRGB(45,50,68), isCur and 1.6 or 1)
+        local lbl = Instance.new("TextLabel", row); lbl.Size = UDim2.new(1,-185,1,0); lbl.Position = UDim2.new(0,14,0,0); lbl.BackgroundTransparency = 1; lbl.TextColor3 = th.txt; lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 13; lbl.TextXAlignment = Enum.TextXAlignment.Left; lbl.Text = name .. (isAuto and "  ★" or "")
+        local bLd = Instance.new("TextButton", row); bLd.Size = UDim2.new(0,52,0,30); bLd.Position = UDim2.new(1,-176,0.5,-15); bLd.BackgroundColor3 = Color3.fromRGB(45,120,220); bLd.TextColor3 = Color3.new(1,1,1); bLd.Font = Enum.Font.GothamBold; bLd.TextSize = 11; bLd.Text = "Загр."; rnd(bLd, 6)
+        local bSv = Instance.new("TextButton", row); bSv.Size = UDim2.new(0,52,0,30); bSv.Position = UDim2.new(1,-120,0.5,-15); bSv.BackgroundColor3 = Color3.fromRGB(40,155,105); bSv.TextColor3 = Color3.new(1,1,1); bSv.Font = Enum.Font.GothamBold; bSv.TextSize = 11; bSv.Text = "Сохр."; rnd(bSv, 6)
+        local bAu = Instance.new("TextButton", row); bAu.Size = UDim2.new(0,30,0,30); bAu.Position = UDim2.new(1,-64,0.5,-15); bAu.BackgroundColor3 = isAuto and Color3.fromRGB(235,175,45) or th.bg; bAu.TextColor3 = Color3.new(1,1,1); bAu.Font = Enum.Font.GothamBold; bAu.TextSize = 13; bAu.Text = "★"; rnd(bAu, 6)
+        local bDl = Instance.new("TextButton", row); bDl.Size = UDim2.new(0,28,0,30); bDl.Position = UDim2.new(1,-30,0.5,-15); bDl.BackgroundColor3 = Color3.fromRGB(200,55,75); bDl.TextColor3 = Color3.new(1,1,1); bDl.Font = Enum.Font.GothamBold; bDl.TextSize = 12; bDl.Text = "✕"; rnd(bDl, 6)
+        bLd.MouseButton1Click:Connect(function() if unpackProfile(name) then syncUI(); notify("Загружен: "..name) end end)
+        bSv.MouseButton1Click:Connect(function() packProfile(name); refreshConfigs(); notify("Перезаписан: "..name) end)
+        bAu.MouseButton1Click:Connect(function() db.auto = name; flushDB(); refreshConfigs(); notify("Автозагрузка: "..name) end)
+        bDl.MouseButton1Click:Connect(function() if name == "Default" then notify("Default нельзя удалить!"); return end; db.list[name] = nil; if db.auto == name then db.auto = "Default" end; if activeCfg == name then activeCfg = "Default" end; flushDB(); refreshConfigs(); notify("Удалён: "..name) end)
+        y += 54
+    end; cfgScroll.CanvasSize = UDim2.new(0,0,0,y)
+end; refreshConfigs()
+
+bCreateCfg.MouseButton1Click:Connect(function() local nm = string.gsub(cfgInput.Text, "^%s*(.-)%s*$", "%1"); if nm == "" then notify("Введи имя конфига!"); return end; packProfile(nm); cfgInput.Text = ""; refreshConfigs(); notify("Создан конфиг: "..nm) end)
+bTheme.MouseButton1Click:Connect(function() st.thIdx = (st.thIdx % #themes) + 1; packProfile(activeCfg); applyTheme() end)
+
+local function refreshPlayers()
+    for _,c in ipairs(plrScroll:GetChildren()) do if c:IsA("TextButton") then c:Destroy() end end
+    local q = string.lower(searchBox.Text); local y = 0; local th = themes[st.thIdx]
+    for _,p in ipairs(Plrs:GetPlayers()) do
+        if p ~= lp and (q == "" or string.find(string.lower(p.Name), q) or string.find(string.lower(p.DisplayName), q)) then
+            local b = Instance.new("TextButton", plrScroll); b.Size = UDim2.new(1,-6,0,40); b.Position = UDim2.new(0,0,0,y); b.BackgroundColor3 = th.card; b.TextColor3 = th.txt; b.Font = Enum.Font.GothamSemibold; b.TextSize = 13; b.Text = "   ТП → "..p.DisplayName.." (@"..p.Name..")"; b.TextXAlignment = Enum.TextXAlignment.Left; rnd(b, 8)
+            b.MouseButton1Click:Connect(function() local mR = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); local tR = p.Character and p.Character:FindFirstChild("HumanoidRootPart"); if mR and tR then mR.CFrame = tR.CFrame + Vector3.new(0,3,0); notify("ТП к "..p.Name) end end); y += 46
+        end
+    end; plrScroll.CanvasSize = UDim2.new(0,0,0,y)
+end
+searchBox:GetPropertyChangedSignal("Text"):Connect(refreshPlayers); Plrs.PlayerAdded:Connect(refreshPlayers); Plrs.PlayerRemoving:Connect(refreshPlayers); refreshPlayers()
+
+boxSpd.FocusLost:Connect(function() local n = tonumber(boxSpd.Text); if n then st.wSpd = math.max(0,n) end; boxSpd.Text = tostring(st.wSpd); packProfile(activeCfg) end)
+boxFly.FocusLost:Connect(function() local n = tonumber(boxFly.Text); if n then st.fSpd = math.max(1,n) end; boxFly.Text = tostring(st.fSpd); packProfile(activeCfg) end)
+boxJmp.FocusLost:Connect(function() local n = tonumber(boxJmp.Text); if n then st.jPwr = math.max(10,n) end; boxJmp.Text = tostring(st.jPwr); packProfile(activeCfg) end)
+
+local function togMin() st.min = not st.min; mb.Text = st.min and "+" or "–"; resizer.Visible = not st.min; TS:Create(fr, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {Size = UDim2.new(0,db.winW,0,st.min and 66 or db.winH)}):Play() end
+local function togNc() st.noclip = not st.noclip; setNc(st.noclip); notify("NoClip: "..(st.noclip and "ВКЛ" or "ВЫКЛ")); if not st.noclip and lp.Character then for _,p in ipairs(lp.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end end end
+local function togFl() st.fly = not st.fly; setFl(st.fly); notify("Полёт: "..(st.fly and "ВКЛ" or "ВЫКЛ")); if lp.Character and lp.Character:FindFirstChild("Humanoid") then lp.Character.Humanoid.PlatformStand = st.fly end end
+local function togIj() st.infJ = not st.infJ; setIj(st.infJ); packProfile(activeCfg); notify("Беск. прыжок: "..(st.infJ and "ВКЛ" or "ВЫКЛ")) end
+local function togCtp() st.ctp = not st.ctp; setCtp(st.ctp); packProfile(activeCfg); notify("Click TP: "..(st.ctp and "ВКЛ" or "ВЫКЛ")) end
+local function togIn() st.inst = not st.inst; setIn(st.inst); applyWorldStates(); packProfile(activeCfg); notify("Быстрое E: "..(st.inst and "ВКЛ" or "ВЫКЛ")) end
+local function togRch() st.reach = not st.reach; setRch(st.reach); applyWorldStates(); packProfile(activeCfg); notify("Дальность E: "..(st.reach and "ВКЛ" or "ВЫКЛ")) end
+local function togFb() st.fb = not st.fb; setFb(st.fb); applyWorldStates(); packProfile(activeCfg); notify("Ночное зрение: "..(st.fb and "ВКЛ" or "ВЫКЛ")) end
+local function togGd() st.god = not st.god; setGd(st.god); packProfile(activeCfg); notify("Стамина/Урон: "..(st.god and "ВКЛ" or "ВЫКЛ")) end
+local function togAf() st.afk = not st.afk; setAf(st.afk); packProfile(activeCfg); notify("Анти-АФК: "..(st.afk and "ВКЛ" or "ВЫКЛ")) end
+local function togEs() st.esp = not st.esp; setEs(st.esp); applyWorldStates(); packProfile(activeCfg); notify("ESP: "..(st.esp and "ВКЛ" or "ВЫКЛ")) end
+local function savePt() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r then st.savedCF = r.CFrame; notify("Точка сохранена!") end end
+local function loadPt() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r and st.savedCF then r.CFrame = st.savedCF; notify("Возврат на точку!") end end
+
+
 end
 refreshLocs()
