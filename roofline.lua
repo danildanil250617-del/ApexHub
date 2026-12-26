@@ -3,6 +3,9 @@ local lp, cam, mouse, cg = Plrs.LocalPlayer, workspace.CurrentCamera, Plrs.Local
 if cg:FindFirstChild("ApexHub") then cg.ApexHub:Destroy() end
 
 local st = {noclip=false, fly=false, inst=false, afk=false, esp=false, god=false, infJ=false, ctp=false, fb=false, reach=false, min=false, fSpd=60, wSpd=0, jPwr=50, savedCF=nil, thIdx=1}
+local binds = {nc=Enum.KeyCode.N, fl=Enum.KeyCode.F, ij=nil, ctp=nil, inst=nil, esp=nil, save=nil, load=nil, min=Enum.KeyCode.G}
+local bindBtns, listeningBind = {}, nil
+
 local themes = {
     {name="Неон", bg=Color3.fromRGB(16,17,22), top=Color3.fromRGB(22,25,35), btn=Color3.fromRGB(25,27,36), txt=Color3.fromRGB(235,240,255), acc=Color3.fromRGB(65,130,245)},
     {name="Красный", bg=Color3.fromRGB(20,14,16), top=Color3.fromRGB(32,18,22), btn=Color3.fromRGB(30,20,24), txt=Color3.fromRGB(255,235,240), acc=Color3.fromRGB(235,55,80)},
@@ -14,11 +17,11 @@ local function rnd(o, r) local c = Instance.new("UICorner", o); c.CornerRadius =
 local function strk(o, col, th) local s = Instance.new("UIStroke", o); s.Color = col; s.Thickness = th or 1.5; s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border; return s end
 
 local sg = Instance.new("ScreenGui", cg); sg.Name = "ApexHub"; sg.ResetOnSpawn = false
-local fr = Instance.new("Frame", sg); fr.Size = UDim2.new(0,380,0,520); fr.Position = UDim2.new(0,30,0.15,0); fr.BackgroundColor3 = themes[1].bg; fr.ClipsDescendants = true; fr.Active = true; fr.Draggable = true
+local fr = Instance.new("Frame", sg); fr.Size = UDim2.new(0,390,0,525); fr.Position = UDim2.new(0,30,0.15,0); fr.BackgroundColor3 = themes[1].bg; fr.ClipsDescendants = true; fr.Active = true; fr.Draggable = true
 rnd(fr, 14); local mainStrk = strk(fr, themes[1].acc, 2)
 
 local top = Instance.new("Frame", fr); top.Size = UDim2.new(1,0,0,46); top.BackgroundColor3 = themes[1].top; top.BorderSizePixel = 0; rnd(top, 14)
-local tl = Instance.new("TextLabel", top); tl.Size = UDim2.new(1,-50,1,0); tl.Position = UDim2.new(0,16,0,0); tl.BackgroundTransparency = 1; tl.TextColor3 = themes[1].txt; tl.Font = Enum.Font.GothamBold; tl.TextSize = 16; tl.Text = "▲ APEX HUB v3.0  •  [G]"; tl.TextXAlignment = Enum.TextXAlignment.Left
+local tl = Instance.new("TextLabel", top); tl.Size = UDim2.new(1,-50,1,0); tl.Position = UDim2.new(0,16,0,0); tl.BackgroundTransparency = 1; tl.TextColor3 = themes[1].txt; tl.Font = Enum.Font.GothamBold; tl.TextSize = 16; tl.Text = "▲ APEX HUB v3.1"; tl.TextXAlignment = Enum.TextXAlignment.Left
 local mb = Instance.new("TextButton", top); mb.Size = UDim2.new(0,32,0,32); mb.Position = UDim2.new(1,-39,0,7); mb.BackgroundColor3 = themes[1].btn; mb.TextColor3 = themes[1].txt; mb.Font = Enum.Font.GothamBold; mb.TextSize = 18; mb.Text = "–"; rnd(mb, 8)
 
 local gSearch = Instance.new("TextBox", fr); gSearch.Size = UDim2.new(1,-24,0,36); gSearch.Position = UDim2.new(0,12,0,54); gSearch.BackgroundColor3 = themes[1].btn; gSearch.TextColor3 = themes[1].txt; gSearch.PlaceholderText = "Поиск функции или игрока..."; gSearch.PlaceholderColor3 = Color3.fromRGB(130,135,155); gSearch.Font = Enum.Font.GothamSemibold; gSearch.TextSize = 14; gSearch.Text = ""; rnd(gSearch, 9); strk(gSearch, Color3.fromRGB(55,62,82), 1.2)
@@ -27,7 +30,7 @@ local tabBar = Instance.new("Frame", fr); tabBar.Size = UDim2.new(1,-24,0,36); t
 local pages, tabBtns, curTab = {}, {}, 1
 local function mkTab(name, idx)
     local p = Instance.new("Frame", fr); p.Size = UDim2.new(1,0,1,-142); p.Position = UDim2.new(0,0,0,142); p.BackgroundTransparency = 1; p.Visible = (idx == 1); pages[idx] = p
-    local b = Instance.new("TextButton", tabBar); b.Size = UDim2.new(1/3,-6,1,-6); b.Position = UDim2.new((idx-1)/3,3,0,3); b.BackgroundColor3 = idx==1 and themes[1].acc or themes[1].top; b.TextColor3 = idx==1 and Color3.new(1,1,1) or Color3.fromRGB(150,160,180); b.Font = Enum.Font.GothamBold; b.TextSize = 13; b.Text = name; rnd(b, 7); tabBtns[idx] = b
+    local b = Instance.new("TextButton", tabBar); b.Size = UDim2.new(0.25,-5,1,-6); b.Position = UDim2.new((idx-1)*0.25,2.5,0,3); b.BackgroundColor3 = idx==1 and themes[1].acc or themes[1].top; b.TextColor3 = idx==1 and Color3.new(1,1,1) or Color3.fromRGB(150,160,180); b.Font = Enum.Font.GothamBold; b.TextSize = 12; b.Text = name; rnd(b, 7); tabBtns[idx] = b
     b.MouseButton1Click:Connect(function()
         curTab = idx; gSearch.Text = ""; local th = themes[st.thIdx]
         for i,pg in ipairs(pages) do pg.Visible = (i==idx); tabBtns[i].BackgroundColor3 = (i==idx) and th.acc or th.top; tabBtns[i].TextColor3 = (i==idx) and Color3.new(1,1,1) or Color3.fromRGB(150,160,180) end
@@ -35,7 +38,7 @@ local function mkTab(name, idx)
     return p
 end
 
-local pMove, pWorld, pPlr = mkTab("Движение", 1), mkTab("Мир и Темы", 2), mkTab("Игроки", 3)
+local pMove, pWorld, pPlr, pBinds = mkTab("Движение", 1), mkTab("Мир", 2), mkTab("Игроки", 3), mkTab("Бинды", 4)
 local pSearch = Instance.new("ScrollingFrame", fr); pSearch.Size = UDim2.new(1,0,1,-100); pSearch.Position = UDim2.new(0,0,0,98); pSearch.BackgroundTransparency = 1; pSearch.ScrollBarThickness = 4; pSearch.Visible = false
 local themedBtns, themedInputs, allItems = {}, {}, {}
 local function regSearch(title, actionFn) table.insert(allItems, {name=title, fn=actionFn}) end
@@ -59,8 +62,8 @@ local function mkInput(parent, t, d, y)
     table.insert(themedInputs, {row=row, lbl=l, box=x}); return x
 end
 
-local setNc, bNc = mkToggle(pMove, "NoClip  [N]", 4, Color3.fromRGB(65,215,125))
-local setFl, bFl = mkToggle(pMove, "Полёт  [F]", 54, Color3.fromRGB(70,165,255))
+local setNc, bNc = mkToggle(pMove, "NoClip (Сквозь стены)", 4, Color3.fromRGB(65,215,125))
+local setFl, bFl = mkToggle(pMove, "Полёт (Fly)", 54, Color3.fromRGB(70,165,255))
 local setIj, bIj = mkToggle(pMove, "Бесконечный прыжок", 104, Color3.fromRGB(75,210,200))
 local setCtp, bCtp = mkToggle(pMove, "Click TP (Ctrl + ЛКМ)", 154, Color3.fromRGB(115,140,255))
 local boxSpd, boxFly, boxJmp = mkInput(pMove, "Ускорение бега:", 0, 204), mkInput(pMove, "Скорость полёта:", 60, 254), mkInput(pMove, "Высота прыжка:", 50, 304)
@@ -78,6 +81,21 @@ local bTheme = Instance.new("TextButton", pWorld); bTheme.Size = UDim2.new(0.32,
 
 local searchBox = Instance.new("TextBox", pPlr); searchBox.Size = UDim2.new(1,-24,0,38); searchBox.Position = UDim2.new(0,12,0,4); searchBox.BackgroundColor3 = themes[1].btn; searchBox.TextColor3 = themes[1].txt; searchBox.PlaceholderText = "Поиск игрока по нику..."; searchBox.PlaceholderColor3 = Color3.fromRGB(130,135,155); searchBox.Font = Enum.Font.GothamSemibold; searchBox.TextSize = 13; searchBox.Text = ""; rnd(searchBox, 9); strk(searchBox, Color3.fromRGB(55,62,82), 1.2)
 local plrScroll = Instance.new("ScrollingFrame", pPlr); plrScroll.Size = UDim2.new(1,-24,1,-52); plrScroll.Position = UDim2.new(0,12,0,50); plrScroll.BackgroundTransparency = 1; plrScroll.ScrollBarThickness = 4; plrScroll.CanvasSize = UDim2.new(0,0,0,0)
+local bindScroll = Instance.new("ScrollingFrame", pBinds); bindScroll.Size = UDim2.new(1,-24,1,-10); bindScroll.Position = UDim2.new(0,12,0,4); bindScroll.BackgroundTransparency = 1; bindScroll.ScrollBarThickness = 4
+local bindRows = {
+    {id="nc", name="NoClip (Сквозь стены)"}, {id="fl", name="Полёт (Fly)"}, {id="ij", name="Бесконечный прыжок"},
+    {id="ctp", name="Click TP (Ctrl + ЛКМ)"}, {id="inst", name="Мгновенное [E]"}, {id="esp", name="ESP (Лут и Игроки)"},
+    {id="save", name="Сохранить точку"}, {id="load", name="Вернуться на точку"}, {id="min", name="Скрыть / Показать меню"}
+}
+for i,info in ipairs(bindRows) do
+    local y = (i-1)*42
+    local row = Instance.new("Frame", bindScroll); row.Size = UDim2.new(1,-8,0,36); row.Position = UDim2.new(0,0,0,y); row.BackgroundColor3 = themes[1].btn; rnd(row, 8); strk(row, Color3.fromRGB(48,54,70), 1)
+    local l = Instance.new("TextLabel", row); l.Size = UDim2.new(1,-105,1,0); l.Position = UDim2.new(0,12,0,0); l.BackgroundTransparency = 1; l.TextColor3 = themes[1].txt; l.Font = Enum.Font.GothamSemibold; l.TextSize = 13; l.Text = info.name; l.TextXAlignment = Enum.TextXAlignment.Left
+    local b = Instance.new("TextButton", row); b.Size = UDim2.new(0,88,0,26); b.Position = UDim2.new(1,-94,0.5,-13); b.BackgroundColor3 = themes[1].bg; b.TextColor3 = themes[1].acc; b.Font = Enum.Font.GothamBold; b.TextSize = 12; b.Text = binds[info.id] and binds[info.id].Name or "Нет"; rnd(b, 6); strk(b, Color3.fromRGB(60,68,90), 1)
+    bindBtns[info.id] = {btn=b, row=row, lbl=l}
+    b.MouseButton1Click:Connect(function() listeningBind = info.id; b.Text = "Нажми..." end)
+end
+bindScroll.CanvasSize = UDim2.new(0,0,0,#bindRows*42)
 
 local function notify(msg)
     local th = themes[st.thIdx]; local n = Instance.new("Frame", sg); n.Size = UDim2.new(0,260,0,48); n.Position = UDim2.new(1,10,1,-65); n.BackgroundColor3 = th.top; rnd(n, 11); strk(n, th.acc, 1.8)
@@ -93,6 +111,7 @@ local function applyTheme()
     for i,tb in ipairs(tabBtns) do tb.BackgroundColor3 = (i==curTab) and th.acc or th.top; tb.TextColor3 = (i==curTab) and Color3.new(1,1,1) or Color3.fromRGB(150,160,180) end
     for _,item in ipairs(themedBtns) do item.btn.BackgroundColor3 = th.btn; item.btn.TextColor3 = th.txt; item.strk.Color = item.getState() and item.acc or Color3.fromRGB(48,54,70) end
     for _,inp in ipairs(themedInputs) do inp.row.BackgroundColor3 = th.btn; inp.lbl.TextColor3 = th.txt; inp.box.BackgroundColor3 = th.bg end
+    for _,bb in pairs(bindBtns) do bb.row.BackgroundColor3 = th.btn; bb.lbl.TextColor3 = th.txt; bb.btn.BackgroundColor3 = th.bg; bb.btn.TextColor3 = th.acc end
     notify("Тема: " .. th.name)
 end
 bTheme.MouseButton1Click:Connect(function() st.thIdx = (st.thIdx % #themes) + 1; applyTheme() end)
@@ -113,7 +132,7 @@ boxSpd.FocusLost:Connect(function() local n = tonumber(boxSpd.Text); if n then s
 boxFly.FocusLost:Connect(function() local n = tonumber(boxFly.Text); if n then st.fSpd = math.max(1,n) end; boxFly.Text = tostring(st.fSpd) end)
 boxJmp.FocusLost:Connect(function() local n = tonumber(boxJmp.Text); if n then st.jPwr = math.max(10,n) end; boxJmp.Text = tostring(st.jPwr) end)
 
-local function togMin() st.min = not st.min; mb.Text = st.min and "+" or "–"; TS:Create(fr, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {Size = UDim2.new(0,380,0,st.min and 46 or 520)}):Play() end
+local function togMin() st.min = not st.min; mb.Text = st.min and "+" or "–"; TS:Create(fr, TweenInfo.new(0.22, Enum.EasingStyle.Quad), {Size = UDim2.new(0,390,0,st.min and 46 or 525)}):Play() end
 local function togNc() st.noclip = not st.noclip; setNc(st.noclip); notify("NoClip: "..(st.noclip and "ВКЛ" or "ВЫКЛ")); if not st.noclip and lp.Character then for _,p in ipairs(lp.Character:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = true end end end end
 local function togFl() st.fly = not st.fly; setFl(st.fly); notify("Полёт: "..(st.fly and "ВКЛ" or "ВЫКЛ")); if lp.Character and lp.Character:FindFirstChild("Humanoid") then lp.Character.Humanoid.PlatformStand = st.fly end end
 local function togIj() st.infJ = not st.infJ; setIj(st.infJ); notify("Беск. прыжок: "..(st.infJ and "ВКЛ" or "ВЫКЛ")) end
@@ -135,7 +154,6 @@ end
 mb.MouseButton1Click:Connect(togMin); bNc.MouseButton1Click:Connect(togNc); bFl.MouseButton1Click:Connect(togFl); bIj.MouseButton1Click:Connect(togIj); bCtp.MouseButton1Click:Connect(togCtp)
 bIn.MouseButton1Click:Connect(togIn); bRch.MouseButton1Click:Connect(togRch); bFb.MouseButton1Click:Connect(togFb); bGd.MouseButton1Click:Connect(togGd); bAf.MouseButton1Click:Connect(togAf); bEs.MouseButton1Click:Connect(togEs)
 bSave.MouseButton1Click:Connect(savePt); bLoad.MouseButton1Click:Connect(loadPt)
-
 regSearch("NoClip", togNc); regSearch("Полёт", togFl); regSearch("Бесконечный прыжок", togIj); regSearch("Click TP", togCtp)
 regSearch("Мгновенное E", togIn); regSearch("Дальность E", togRch); regSearch("ESP", togEs); regSearch("Ночное зрение", togFb)
 regSearch("Стамина и Анти-урон", togGd); regSearch("Анти-АФК", togAf); regSearch("Сохранить точку", savePt); regSearch("Вернуться", loadPt); regSearch("Сменить тему", function() st.thIdx = (st.thIdx % #themes) + 1; applyTheme() end)
@@ -154,12 +172,25 @@ gSearch:GetPropertyChangedSignal("Text"):Connect(function()
     pSearch.CanvasSize = UDim2.new(0,0,0,y)
 end)
 
+local bindActions = {nc=togNc, fl=togFl, ij=togIj, ctp=togCtp, inst=togIn, esp=togEs, save=savePt, load=loadPt, min=togMin}
+UIS.InputBegan:Connect(function(i, gp)
+    if listeningBind then
+        if i.KeyCode ~= Enum.KeyCode.Unknown then
+            if i.KeyCode == Enum.KeyCode.Backspace then binds[listeningBind] = nil; bindBtns[listeningBind].btn.Text = "Нет"
+            else binds[listeningBind] = i.KeyCode; bindBtns[listeningBind].btn.Text = i.KeyCode.Name end
+            listeningBind = nil
+        end
+        return
+    end
+    if gp or i.KeyCode == Enum.KeyCode.Unknown then return end
+    for id, key in pairs(binds) do if key == i.KeyCode and bindActions[id] then bindActions[id]() end end
+end)
+
 mouse.Button1Down:Connect(function() if st.ctp and UIS:IsKeyDown(Enum.KeyCode.LeftControl) and mouse.Target then local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r then r.CFrame = CFrame.new(mouse.Hit.Position + Vector3.new(0,3,0)) end end end)
 UIS.JumpRequest:Connect(function() if st.infJ and lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") then lp.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping) end end)
 lp.Idled:Connect(function() if st.afk then VU:CaptureController(); VU:ClickButton2(Vector2.new()) end end)
 PPS.PromptButtonHoldBegan:Connect(function(p) if st.inst and fireproximityprompt then fireproximityprompt(p) end end)
 workspace.DescendantAdded:Connect(function(o) if o:IsA("ProximityPrompt") then if st.inst then o.HoldDuration = 0 end if st.reach then o.MaxActivationDistance = 35 end end end)
-UIS.InputBegan:Connect(function(i,gp) if not gp then if i.KeyCode==Enum.KeyCode.N then togNc() elseif i.KeyCode==Enum.KeyCode.F then togFl() elseif i.KeyCode==Enum.KeyCode.G then togMin() end end end)
 
 task.spawn(function() while task.wait(0.2) do if st.god and getgc then for _,v in ipairs(getgc(true)) do if type(v)=="table" then if type(rawget(v,"Stamina"))=="number" then v.Stamina=100 end if type(rawget(v,"stamina"))=="number" then v.stamina=100 end if type(rawget(v,"Energy"))=="number" then v.Energy=100 end end end end end end)
 
@@ -188,4 +219,4 @@ RS.Heartbeat:Connect(function(dt)
         if m.Magnitude > 0 then r.CFrame = r.CFrame + (m.Unit * st.wSpd * dt) end
     end
 end)
-notify("Apex Hub v3.0 загружен!")
+notify("Apex Hub v3.1 загружен!")
