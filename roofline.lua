@@ -182,7 +182,9 @@ local function refreshLocs()
         bGo.MouseButton1Click:Connect(function() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r then r.CFrame = CFrame.new(item.pos[1], item.pos[2], item.pos[3]); notify("ТП: "..item.name) end end)
         y += 48
     end; locScroll.CanvasSize = UDim2.new(0,0,0,y)
-    bAddLoc.MouseButton1Click:Connect(function()
+end
+refreshLocs()
+bAddLoc.MouseButton1Click:Connect(function()
     local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if not r then return end
     local nm = string.gsub(locInput.Text, "^%s*(.-)%s*$", "%1"); if nm == "" then nm = "Точка #"..(#db.locs+1) end
     table.insert(db.locs, 1, {name=nm, pos={math.floor(r.Position.X), math.floor(r.Position.Y+2), math.floor(r.Position.Z)}})
@@ -274,6 +276,3 @@ local function togEs() st.esp = not st.esp; setEs(st.esp); applyWorldStates(); p
 local function savePt() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r then st.savedCF = r.CFrame; notify("Точка сохранена!") end end
 local function loadPt() local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart"); if r and st.savedCF then r.CFrame = st.savedCF; notify("Возврат на точку!") end end
 
-
-end
-refreshLocs()
