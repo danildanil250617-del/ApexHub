@@ -353,3 +353,87 @@ end)
 notify("Apex Hub v5.0 • Конфиг: "..activeCfg)
 
 
+-- === APEX HUB v5.1 ADDON (Freecam, AirWalk, FOV Zoom) ===
+local fcOn, awOn, fovMode = false, false, 1
+local fcPos, fcYaw, fcPitch = Vector3.zero, 0, 0
+local awPart = Instance.new("Part")
+awPart.Size = Vector3.new(12, 1, 12); awPart.Anchored = true; awPart.Transparency = 1; awPart.CanCollide = false; awPart.Parent = workspace
+
+local bar = Instance.new("Frame", sg)
+bar.Size = UDim2.new(0, 330, 0, 36); bar.Position = UDim2.new(0.5, -165, 0, 10)
+bar.BackgroundColor3 = curTh.side; bar.Active = true; bar.Draggable = true; rnd(bar, 10); strk(bar, curTh.acc, 1.5)
+
+local function mkMiniBtn(txt, x, w)
+    local b = Instance.new("TextButton", bar); b.Size = UDim2.new(0, w, 0, 26); b.Position = UDim2.new(0, x, 0, 5)
+    b.BackgroundColor3 = curTh.card; b.TextColor3 = curTh.txt; b.Font = Enum.Font.GothamBold; b.TextSize = 11; b.Text = txt; rnd(b, 7)
+    return b
+end
+
+local bFc = mkMiniBtn("Freecam [C]: OFF", 6, 108)
+local bAw = mkMiniBtn("AirWalk [V]: OFF", 119, 108)
+local bFv = mkMiniBtn("FOV [Z]: 70", 232, 92)
+
+local function togFreecam()
+    fcOn = not fcOn
+    bFc.Text = fcOn and "Freecam [C]: ON" or "Freecam [C]: OFF"
+    bFc.BackgroundColor3 = fcOn and Color3.fromRGB(65, 135, 255) or curTh.card
+    local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+    if fcOn and r then
+        r.Anchored = true; cam.CameraType = Enum.CameraType.Scriptable; fcPos = cam.CFrame.Position
+        local _, y, _ = cam.CFrame:ToEulerAnglesYXZ(); fcYaw = y; fcPitch = 0
+    else
+        if r then r.Anchored = false end
+        cam.CameraType = Enum.CameraType.Custom
+    end
+end
+
+local function togAirWalk()
+    awOn = not awOn; awPart.CanCollide = awOn
+    bAw.Text = awOn and "AirWalk [V]: ON" or "AirWalk [V]: OFF"
+    bAw.BackgroundColor3 = awOn and Color3.fromRGB(45, 195, 125) or curTh.card
+end
+
+local function cycleFov()
+    fovMode = (fovMode % 3) + 1
+    local val = (fovMode == 1 and 70) or (fovMode == 2 and 110) or 25
+    cam.FieldOfView = val; bFv.Text = "FOV [Z]: " .. val
+end
+
+bFc.MouseButton1Click:Connect(togFreecam); bAw.MouseButton1Click:Connect(togAirWalk); bFv.MouseButton1Click:Connect(cycleFov)
+
+UIS.InputBegan:Connect(function(i, gp)
+    if gp then return end
+    if i.KeyCode == Enum.KeyCode.C then togFreecam()
+    elseif i.KeyCode == Enum.KeyCode.V then togAirWalk()
+    elseif i.KeyCode == Enum.KeyCode.Z then cycleFov() end
+end)
+
+UIS.InputChanged:Connect(function(i)
+    if fcOn and i.UserInputType == Enum.UserInputType.MouseMovement then
+        fcYaw = fcYaw - i.Delta.X * 0.004
+        fcPitch = math.clamp(fcPitch - i.Delta.Y * 0.004, -1.5, 1.5)
+    end
+end)
+
+RS.RenderStepped:Connect(function(dt)
+    if fcOn then
+        UIS.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+        local rot = CFrame.Angles(0, fcYaw, 0) * CFrame.Angles(fcPitch, 0, 0)
+        local dir = Vector3.zero
+        if UIS:IsKeyDown(Enum.KeyCode.W) then dir += rot.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.S) then dir -= rot.LookVector end
+        if UIS:IsKeyDown(Enum.KeyCode.A) then dir -= rot.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.D) then dir += rot.RightVector end
+        if UIS:IsKeyDown(Enum.KeyCode.Space) then dir += Vector3.yAxis end
+        if UIS:IsKeyDown(Enum.KeyCode.LeftShift) then dir -= Vector3.yAxis end
+        if dir.Magnitude > 0 then fcPos += dir.Unit * 75 * dt end
+        cam.CFrame = CFrame.new(fcPos) * rot
+    end
+    if awOn then
+        local r = lp.Character and lp.Character:FindFirstChild("HumanoidRootPart")
+        if r then
+            local yOff = UIS:IsKeyDown(Enum.KeyCode.LeftShift) and -4.5 or -3.5
+            awPart.CFrame = CFrame.new(r.Position.X, r.Position.Y + yOff, r.Position.Z)
+        end
+    end
+end)
